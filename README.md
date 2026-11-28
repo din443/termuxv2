@@ -1,30 +1,47 @@
-# ⚡ termuxV2
+⚡ termuxV2
 
-**DIN Terminal V2** — custom terminal interface untuk Termux dengan tampilan modern, system information, quick menu, dan prompt custom.
+DIN Terminal V2 — Tampilan terminal custom untuk Termux.
 
----
+🚀 Install
 
-## ✨ Features
+Copy semua perintah di bawah ini ke Termux:
 
-- 🎨 Custom terminal interface
-- ⚡ DIN Terminal V2
-- 📱 Device information
-- 🤖 Android version
-- 🧠 Architecture information
-- 💾 Storage information
-- 🌐 Network information
-- 🕐 Real-time clock
-- 📋 Quick menu
-- 🔄 Refresh terminal
-- 🚪 Exit menu
-- 🚀 Auto start saat membuka Termux
+pkg update -y && pkg install git -y && git clone https://github.com/din443/termuxv2.git && cd termuxv2 && chmod +x install.sh && bash install.sh
 
----
+Setelah selesai, jalankan:
 
-## 📥 Installation
+source ~/.bashrc
 
-Pastikan Git sudah tersedia di Termux.
+Atau cukup tutup Termux lalu buka kembali.
 
-```bash
-pkg update
-pkg install git -y
+✨ Fitur
+
+- DIN Terminal V2
+- Custom ASCII banner
+- System information
+- Device information
+- Android version
+- Architecture
+- Storage information
+- Network information
+- Quick menu
+- Custom prompt "DIN@TERMUX"
+- Auto start saat membuka Termux
+
+🗑️ Uninstall
+
+Masuk ke folder:
+
+cd termuxv2
+
+Kemudian:
+
+bash uninstall.sh
+
+🔗 Repository
+
+https://github.com/din443/termuxv2
+
+👤 Author
+
+DIN443
