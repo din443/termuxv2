@@ -1,47 +1,92 @@
-⚡ termuxV2
+# ⚡ termuxV2
 
-DIN Terminal V2 — Tampilan terminal custom untuk Termux.
+DIN Terminal V2 — Custom terminal interface untuk Termux.
 
-🚀 Install
+## 🚀 INSTALL
 
-Copy semua perintah di bawah ini ke Termux:
+Copy perintah berikut ke Termux:
 
 pkg update -y && pkg install git -y && git clone https://github.com/din443/termuxv2.git && cd termuxv2 && chmod +x install.sh && bash install.sh
 
-Setelah selesai, jalankan:
+Setelah instalasi selesai:
 
 source ~/.bashrc
 
-Atau cukup tutup Termux lalu buka kembali.
+Kemudian tutup dan buka kembali Termux.
 
-✨ Fitur
+## ✨ FEATURES
 
-- DIN Terminal V2
-- Custom ASCII banner
-- System information
-- Device information
-- Android version
-- Architecture
-- Storage information
-- Network information
-- Quick menu
-- Custom prompt "DIN@TERMUX"
-- Auto start saat membuka Termux
+✓ DIN Terminal V2
+✓ Custom terminal interface
+✓ ASCII banner
+✓ System information
+✓ Device information
+✓ Android version
+✓ Architecture information
+✓ Storage information
+✓ Network information
+✓ Real-time clock
+✓ Quick menu
+✓ Custom prompt
+✓ Auto start
 
-🗑️ Uninstall
+## 📋 QUICK MENU
+
+[1] System Information
+[2] Storage Information
+[3] Network Information
+[4] Refresh
+[0] Exit
+
+## 📱 REQUIREMENTS
+
+• Termux
+• Android
+• Internet connection
+• Git
+
+Git akan dipasang otomatis saat proses instalasi.
+
+## 🗑️ UNINSTALL
 
 Masuk ke folder:
 
 cd termuxv2
 
-Kemudian:
+Kemudian jalankan:
 
 bash uninstall.sh
 
-🔗 Repository
+Restart Termux setelah proses uninstall selesai.
+
+## 🔄 REINSTALL
+
+Jika ingin memasang ulang:
+
+rm -rf termuxv2
+git clone https://github.com/din443/termuxv2.git
+cd termuxv2
+chmod +x install.sh
+bash install.sh
+
+## 📂 PROJECT STRUCTURE
+
+termuxv2/
+├── install.sh
+├── uninstall.sh
+├── README.md
+└── LICENSE
+
+## 🔗 REPOSITORY
 
 https://github.com/din443/termuxv2
 
-👤 Author
+## 👤 AUTHOR
 
 DIN443
+
+Made for Termux.
+
+## 📄 LICENSE
+
+MIT License
