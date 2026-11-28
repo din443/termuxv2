@@ -7,32 +7,31 @@
 set -e
 
 CYAN='\033[1;36m'
+BLUE='\033[1;34m'
 GREEN='\033[1;32m'
-YELLOW='\033[1;33m'
 RED='\033[1;31m'
+YELLOW='\033[1;33m'
 WHITE='\033[1;37m'
+GRAY='\033[0;37m'
 RESET='\033[0m'
 
 clear
 
 echo -e "${CYAN}"
-
-cat <<'BANNER'
-╔══════════════════════════════════════════════╗
-║                                              ║
-║              T E R M U X  V 2               ║
-║                                              ║
-║                 DIN TERMINAL                 ║
-║                                              ║
-╚══════════════════════════════════════════════╝
-BANNER
-
+printf '%s\n' \
+'╔══════════════════════════════════════════════╗' \
+'║                                              ║' \
+'║              T E R M U X  V 2               ║' \
+'║                                              ║' \
+'║                 DIN TERMINAL                ║' \
+'║                                              ║' \
+'╚══════════════════════════════════════════════╝'
 echo -e "${RESET}"
 
 echo -e "${YELLOW}[*] Installing requirements...${RESET}"
 
 pkg update -y
-pkg install -y git curl termux-api
+pkg install -y git curl
 
 mkdir -p "$HOME/.termuxv2"
 
@@ -61,31 +60,30 @@ get_battery() {
     BATTERY_PERCENT="N/A"
     BATTERY_STATUS="Unknown"
 
-    if command -v termux-battery-status >/dev/null 2>&1; then
+    # Android dumpsys
+    if command -v dumpsys >/dev/null 2>&1; then
 
-        BATTERY_DATA="$(termux-battery-status 2>/dev/null || true)"
+        BATTERY_DATA="$(dumpsys battery 2>/dev/null || true)"
 
         BATTERY_PERCENT="$(
             echo "$BATTERY_DATA" |
-            grep -o '"percentage":[0-9]*' |
-            cut -d: -f2 |
-            head -1
+            awk -F': ' '/level:/ {print $2; exit}'
         )"
 
         BATTERY_STATUS="$(
             echo "$BATTERY_DATA" |
-            grep -o '"status":"[^"]*"' |
-            cut -d'"' -f4 |
-            head -1
+            awk -F': ' '/status:/ {print $2; exit}'
         )"
 
     fi
 
-    # Fallback Android
+    # Fallback sysfs
     if [ -z "$BATTERY_PERCENT" ] || [ "$BATTERY_PERCENT" = "N/A" ]; then
 
         if [ -r /sys/class/power_supply/battery/capacity ]; then
-            BATTERY_PERCENT="$(cat /sys/class/power_supply/battery/capacity)"
+            BATTERY_PERCENT="$(
+                cat /sys/class/power_supply/battery/capacity 2>/dev/null
+            )"
         fi
 
     fi
@@ -93,7 +91,9 @@ get_battery() {
     if [ -z "$BATTERY_STATUS" ] || [ "$BATTERY_STATUS" = "Unknown" ]; then
 
         if [ -r /sys/class/power_supply/battery/status ]; then
-            BATTERY_STATUS="$(cat /sys/class/power_supply/battery/status)"
+            BATTERY_STATUS="$(
+                cat /sys/class/power_supply/battery/status 2>/dev/null
+            )"
         fi
 
     fi
@@ -103,20 +103,20 @@ get_battery() {
 
     case "$BATTERY_STATUS" in
 
-        Charging)
+        2|Charging)
             BATTERY_STATE="⚡ Charging"
             ;;
 
-        Discharging)
+        3|Discharging)
             BATTERY_STATE="🔋 Discharging"
             ;;
 
-        Full)
-            BATTERY_STATE="🔌 Full"
+        4|Not charging|"Not charging"|"Not Charging")
+            BATTERY_STATE="● Not Charging"
             ;;
 
-        "Not charging"|"Not Charging")
-            BATTERY_STATE="● Not Charging"
+        5|Full)
+            BATTERY_STATE="🔌 Full"
             ;;
 
         *)
@@ -172,25 +172,22 @@ banner() {
 
     echo -e "${CYAN}"
 
-    cat <<'LOGO'
-████████╗███████╗██████╗ ███╗   ███╗██╗   ██╗██╗  ██╗
-╚══██╔══╝██╔════╝██╔══██╗████╗ ████║██║   ██║╚██╗██╔╝
-   ██║   █████╗  ██████╔╝██╔████╔██║██║   ██║ ╚███╔╝
-   ██║   ██╔══╝  ██╔══██╗██║╚██╔╝██║██║   ██║ ██╔██╗
-   ██║   ███████╗██║  ██║██║ ╚═╝ ██║╚██████╔╝██╔╝ ██╗
-   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚═════╝ ╚═╝  ╚═╝
-                         V2
-LOGO
+    printf '%s\n' \
+'████████╗███████╗██████╗ ███╗   ███╗██╗   ██╗██╗  ██╗' \
+'╚══██╔══╝██╔════╝██╔══██╗████╗ ████║██║   ██║╚██╗██╔╝' \
+'   ██║   █████╗  ██████╔╝██╔████╔██║██║   ██║ ╚███╔╝' \
+'   ██║   ██╔══╝  ██╔══██╗██║╚██╔╝██║██║   ██║ ██╔██╗' \
+'   ██║   ███████╗██║  ██║██║ ╚═╝ ██║╚██████╔╝██╔╝ ██╗' \
+'   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝ ╚═════╝ ╚═╝  ╚═╝' \
+'                         V2'
 
     echo -e "${RESET}"
 
     info
 
     echo
-
     echo -e "${GREEN}● SYSTEM ONLINE${RESET}"
     echo -e "${GRAY}  DIN TERMINAL V2${RESET}"
-
     echo
 
     echo -e "${CYAN}┌──────────────────────────────────────────────┐${RESET}"
@@ -218,8 +215,8 @@ banner
 
 while true; do
 
-    echo -ne "${YELLOW}┌─[ ${CYAN}DIN@TERMUX${YELLOW} ]${RESET}\n"
-    echo -ne "${YELLOW}└─➤ ${RESET}"
+    printf '%b\n' "${YELLOW}┌─[ ${CYAN}DIN@TERMUX${YELLOW} ]${RESET}"
+    printf '%b' "${YELLOW}└─➤ ${RESET}"
 
     read -r choice
 
@@ -241,7 +238,6 @@ while true; do
         3)
             echo
             echo -e "${CYAN}===== NETWORK INFORMATION =====${RESET}"
-
             echo -e "${GREEN}Network interfaces:${RESET}"
 
             ip addr 2>/dev/null |
@@ -291,21 +287,18 @@ RESET='\033[0m'
 echo
 echo -e "${YELLOW}[*] Menghapus termuxV2...${RESET}"
 
-# Hapus terminal
 rm -rf "$HOME/.termuxv2"
 
-# Hapus autostart dari bashrc
 if [ -f "$HOME/.bashrc" ]; then
-
     sed -i '/# TERMUXV2_START/,/# TERMUXV2_END/d' \
         "$HOME/.bashrc"
-
 fi
+
+rm -f "$PREFIX/bin/termuxv2-reset"
 
 echo
 echo -e "${GREEN}✓ termuxV2 berhasil di-reset.${RESET}"
 echo -e "${GREEN}✓ Tampilan Termux dikembalikan ke awal.${RESET}"
-
 echo
 echo -e "${CYAN}Jalankan:${RESET}"
 echo
@@ -321,7 +314,7 @@ chmod +x "$PREFIX/bin/termuxv2-reset"
 
 touch "$HOME/.bashrc"
 
-if ! grep -q "TERMUXV2_START" "$HOME/.bashrc"; then
+sed -i '/# TERMUXV2_START/,/# TERMUXV2_END/d' "$HOME/.bashrc"
 
 cat >> "$HOME/.bashrc" <<'EOF'
 
@@ -335,8 +328,6 @@ fi
 
 EOF
 
-fi
-
 # =========================================================
 # FINISH
 # =========================================================
@@ -346,23 +337,11 @@ echo -e "${GREEN}╔════════════════════
 echo -e "${GREEN}║       termuxV2 berhasil dipasang ✓        ║${RESET}"
 echo -e "${GREEN}╚════════════════════════════════════════════╝${RESET}"
 echo
-
-echo -e "${WHITE}Fitur:${RESET}"
-echo -e "${GREEN}✓ DIN Terminal V2${RESET}"
-echo -e "${GREEN}✓ System Information${RESET}"
-echo -e "${GREEN}✓ Battery Percentage${RESET}"
-echo -e "${GREEN}✓ Charging Status${RESET}"
-echo -e "${GREEN}✓ Storage Information${RESET}"
-echo -e "${GREEN}✓ Network Information${RESET}"
-echo -e "${GREEN}✓ Refresh${RESET}"
-echo -e "${GREEN}✓ Reset ke Termux awal${RESET}"
-
-echo
-echo -e "${WHITE}Jalankan sekarang:${RESET}"
+echo -e "${WHITE}Jalankan:${RESET}"
 echo
 echo -e "${CYAN}source ~/.bashrc${RESET}"
 echo
-echo -e "${WHITE}Untuk reset:${RESET}"
+echo -e "${WHITE}Reset:${RESET}"
 echo
 echo -e "${RED}termuxv2-reset${RESET}"
 echo
