@@ -37,7 +37,7 @@ pkg install -y git curl termux-api
 mkdir -p "$HOME/.termuxv2"
 
 # =========================================================
-# TERMINAL SCRIPT
+# DIN TERMINAL
 # =========================================================
 
 cat > "$HOME/.termuxv2/terminal.sh" <<'EOF'
@@ -61,10 +61,6 @@ get_battery() {
     BATTERY_PERCENT="N/A"
     BATTERY_STATUS="Unknown"
 
-    # -----------------------------------------
-    # Try Termux API
-    # -----------------------------------------
-
     if command -v termux-battery-status >/dev/null 2>&1; then
 
         BATTERY_DATA="$(termux-battery-status 2>/dev/null || true)"
@@ -81,14 +77,11 @@ get_battery() {
             grep -o '"status":"[^"]*"' |
             cut -d'"' -f4 |
             head -1
-        )
+        )"
 
     fi
 
-    # -----------------------------------------
-    # Fallback Android battery information
-    # -----------------------------------------
-
+    # Fallback Android
     if [ -z "$BATTERY_PERCENT" ] || [ "$BATTERY_PERCENT" = "N/A" ]; then
 
         if [ -r /sys/class/power_supply/battery/capacity ]; then
@@ -107,10 +100,6 @@ get_battery() {
 
     [ -z "$BATTERY_PERCENT" ] && BATTERY_PERCENT="N/A"
     [ -z "$BATTERY_STATUS" ] && BATTERY_STATUS="Unknown"
-
-    # -----------------------------------------
-    # Battery status
-    # -----------------------------------------
 
     case "$BATTERY_STATUS" in
 
@@ -288,6 +277,45 @@ EOF
 chmod +x "$HOME/.termuxv2/terminal.sh"
 
 # =========================================================
+# RESET COMMAND
+# =========================================================
+
+cat > "$PREFIX/bin/termuxv2-reset" <<'EOF'
+#!/data/data/com.termux/files/usr/bin/bash
+
+CYAN='\033[1;36m'
+GREEN='\033[1;32m'
+YELLOW='\033[1;33m'
+RESET='\033[0m'
+
+echo
+echo -e "${YELLOW}[*] Menghapus termuxV2...${RESET}"
+
+# Hapus terminal
+rm -rf "$HOME/.termuxv2"
+
+# Hapus autostart dari bashrc
+if [ -f "$HOME/.bashrc" ]; then
+
+    sed -i '/# TERMUXV2_START/,/# TERMUXV2_END/d' \
+        "$HOME/.bashrc"
+
+fi
+
+echo
+echo -e "${GREEN}✓ termuxV2 berhasil di-reset.${RESET}"
+echo -e "${GREEN}✓ Tampilan Termux dikembalikan ke awal.${RESET}"
+
+echo
+echo -e "${CYAN}Jalankan:${RESET}"
+echo
+echo "source ~/.bashrc"
+echo
+EOF
+
+chmod +x "$PREFIX/bin/termuxv2-reset"
+
+# =========================================================
 # BASHRC AUTOSTART
 # =========================================================
 
@@ -310,7 +338,7 @@ EOF
 fi
 
 # =========================================================
-# DONE
+# FINISH
 # =========================================================
 
 echo
@@ -319,7 +347,22 @@ echo -e "${GREEN}║       termuxV2 berhasil dipasang ✓        ║${RESET}"
 echo -e "${GREEN}╚════════════════════════════════════════════╝${RESET}"
 echo
 
+echo -e "${WHITE}Fitur:${RESET}"
+echo -e "${GREEN}✓ DIN Terminal V2${RESET}"
+echo -e "${GREEN}✓ System Information${RESET}"
+echo -e "${GREEN}✓ Battery Percentage${RESET}"
+echo -e "${GREEN}✓ Charging Status${RESET}"
+echo -e "${GREEN}✓ Storage Information${RESET}"
+echo -e "${GREEN}✓ Network Information${RESET}"
+echo -e "${GREEN}✓ Refresh${RESET}"
+echo -e "${GREEN}✓ Reset ke Termux awal${RESET}"
+
+echo
 echo -e "${WHITE}Jalankan sekarang:${RESET}"
 echo
 echo -e "${CYAN}source ~/.bashrc${RESET}"
+echo
+echo -e "${WHITE}Untuk reset:${RESET}"
+echo
+echo -e "${RED}termuxv2-reset${RESET}"
 echo
